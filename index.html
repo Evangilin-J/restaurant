@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>South Indian Restaurant</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 0; background: #dad5e7ff; }
+    header { background: #0a0d36ff; color: white; padding: 1rem; text-align: center; }
+    .menu, .cart { display: flex; flex-wrap: wrap; padding: 1rem; }
+    .item, .cart-item { border: 1px solid #110a0aff; margin: 0.5rem; padding: 1rem; width: 150px; background: #e5e4ebff; }
+    .item img { width: 100%; height: 100px; object-fit: cover; }
+    .cart-summary { padding: 1rem; }
+    button { margin-top: 0.5rem; padding: 0.5rem; background: #27ae60; color: white; border: none; cursor: pointer; }
+    .qr { margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <header><h1>South Indian Restaurant</h1></header>
+
+  <section class="menu" id="menu"></section>
+
+  <h2 style="padding:1rem;">🛒 Pay Bill</h2>
+  <section class="cart" id="cart"></section>
+
+  <div class="cart-summary">
+    <p>Total: ₹<span id="total">0</span></p>
+    <button onclick="printBill()">Print Bill</button>
+    <button onclick="clearCart()">Clear Cart</button>
+    <button onclick="payNow()">Pay Now</button>
+    <div class="qr" id="qr"></div>
+  </div>
+
+  <script>
+const menuItems = [
+  { name: "Idly", price: 20, img: "images/idly.jpg" },
+  { name: "Puttu", price: 30, img: "images/puttu.jpg" },
+  { name: "Poori", price: 25, img: "images/poori.jpg" },
+  { name: "Coffee", price: 15, img: "images/coffee.jpg" },
+  { name: "Dosai", price: 35, img: "images/dosai.jpg" },
+  { name: "Vada", price: 10, img: "images/vada.jpg" },
+  { name: "Biriyani", price: 120, img: "images/biriyani.jpg" },
+  { name: "Samosa", price: 15, img: "images/samosa.jpg" },
+  { name: "Veg Fried Rice", price: 80, img: "images/veg_fried_rice.jpg" },
+  { name: "Chicken Kabab", price: 100, img: "images/chicken_kabab.jpg" },
+  { name: "Kushka", price: 60, img: "images/kushka.jpg" },
+  { name: "Mutton Fry", price: 150, img: "images/mutton_fry.jpg" },
+  { name: "Chicken Fry", price: 110, img: "images/chicken_fry.jpg" },
+  { name: "Omelet", price: 20, img: "images/omelet.jpg" },
+  { name: "Chicken Rice", price: 90, img: "images/chicken_rice.jpg" },
+  { name: "Egg Fried Rice", price: 85, img: "images/egg_fried_rice.jpg" },
+  { name: "Masala Dosai", price: 45, img: "images/masala_dosai.jpg" },
+  { name: "Chapati", price: 20, img: "images/chapati.jpg" },
+  { name: "Parota", price: 25, img: "images/parota.jpg" }
+];
+
+    let cart = [];
+
+    function renderMenu() {
+      const menu = document.getElementById("menu");
+      menu.innerHTML = "";
+      menuItems.forEach((item, index) => {
+        menu.innerHTML += `
+          <div class="item">
+            <img src="${item.img}" alt="${item.name}">
+            <h4>${item.name}</h4>
+            <p>₹${item.price}</p>
+            <button onclick="addToCart(${index})">Add</button>
+          </div>`;
+      });
+    }
+
+    function renderCart() {
+      const cartEl = document.getElementById("cart");
+      cartEl.innerHTML = "";
+      let total = 0;
+      cart.forEach((item, i) => {
+        total += item.price;
+        cartEl.innerHTML += `
+          <div class="cart-item">
+            <h4>${item.name}</h4>
+            <p>₹${item.price}</p>
+            <button onclick="removeFromCart(${i})">Remove</button>
+          </div>`;
+      });
+      document.getElementById("total").innerText = total;
+    }
+
+    function addToCart(index) {
+      cart.push(menuItems[index]);
+      renderCart();
+    }
+
+    function removeFromCart(i) {
+      cart.splice(i, 1);
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+      document.getElementById("qr").innerHTML = "";
+    }
+
+    function printBill() {
+      let bill = "Your Order:\n";
+      let total = 0;
+      cart.forEach(item => {
+        bill += `${item.name} - ₹${item.price}\n`;
+        total += item.price;
+      });
+      bill += `Total: ₹${total}`;
+      alert(bill);
+    }
+
+    function payNow() {
+      const total = document.getElementById("total").innerText;
+      const qrContainer = document.getElementById("qr");
+
+      qrContainer.innerHTML = `
+        <p>Scan QR to Pay</p>
+        <img id="qrImage" alt="QR Code" />
+      `;
+
+      const qrImage = document.getElementById("qrImage");
+      qrImage.src = `images/qrcode.png?amount=${total}&currency=INR&size=300x295`;
+
+      saveSales();
+    }
+
+    function saveSales() {
+      const month = new Date().toISOString().slice(0, 7);
+      const total = parseInt(document.getElementById("total").innerText);
+      let sales = JSON.parse(localStorage.getItem("sales") || "{}");
+      sales[month] = (sales[month] || 0) + total;
+      localStorage.setItem("sales", JSON.stringify(sales));
+    }
+
+    renderMenu();
+    renderCart();
+  </script>
+</body>
+</html>
